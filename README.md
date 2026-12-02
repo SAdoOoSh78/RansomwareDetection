@@ -1,3 +1,50 @@
+Dividing tasks:
+Fady – Screen 1: Dashboard
+8 tasks
+
+ID	Task
+F1	Design and implement the dashboard home page
+F2	Implement file monitoring using Watchdog
+F3	Handle created, modified, deleted and renamed files
+F4	Display monitoring status and number of monitored folders
+F5	Display the number of file changes in the last 5 seconds
+F6	Display active warnings and recent file activity
+F7	Implement automatic dashboard updates
+F8	Test and document dashboard and monitoring functionality
+
+Saeed – Screen 2: Folders & Permissions
+ID	Task
+S1	Design and implement the Folders & Permissions page
+S2	Implement folder selection and browsing
+S3	Implement granting permission to monitor folders
+S4	Validate folder paths and access permissions
+S5	Implement pause and resume functionality
+S6	Implement withdrawing folder monitoring permission
+S7	Display folder status, last event and confirmation messages
+S8	Test and document folder management and security
+
+Ammar – Screen 3: Warnings
+ID	Task
+A1	Design and implement the Warnings page
+A2	Implement detection logic using a 5-second window
+A3	Implement Warning and Critical severity levels
+A4	Detect suspicious file extensions
+A5	Display warning explanations and involved files
+A6	Implement the Acknowledge button
+A7	Implement the "What should I do?" advice panel
+A8	Test and document detection accuracy and false positives
+
+Oche – Screen 4: Settings
+ID	Task
+O1	Design and implement the Settings page
+O2	Implement configurable time windows
+O3	Implement configurable Warning thresholds
+O4	Implement configurable Critical thresholds
+O5	Implement configurable suspicious file extensions
+O6	Create the SQLite database for events, alerts and settings
+O7	Validate, save and load detection settings
+O8	Test and document settings and database functionality
+
 # Ransomware Early Warning System
 
 A small web application that **watches a folder, detects abnormal file-change bursts, and shows a clear warning on a dashboard**. It is a study project for Fontys ICT (IN-CST, Semester 2), built with Python and Flask using Scrum.
