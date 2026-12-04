@@ -22,13 +22,19 @@ class FileEvent:
     """A simple description of one file change."""
 
     def __init__(self, action, path):
-        self.action = action          # "created" | "modified" | "deleted" | "moved"
-        self.path = path              # full path of the file
+        self.action = action
+        self.path = path
         self.name = os.path.basename(path)
         self.time = time.time()
 
+        try:
+            self.size = os.path.getsize(path)
+        except OSError:
+            self.size = None
+
     def __repr__(self):
         return f"<FileEvent {self.action} {self.name}>"
+
 
 
 def _should_ignore(path):
