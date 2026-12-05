@@ -85,9 +85,11 @@ class FolderWatcher:
         self.handler = _Handler(on_event)
         self.observer = Observer()
 
-    def start(self):
+    def start(self, blocking=True):
         self.observer.schedule(self.handler, self.folder, recursive=True)
         self.observer.start()
+        if not blocking:
+            return
         try:
             while True:
                 time.sleep(1)
