@@ -6,7 +6,7 @@ def get_monitoring_data():
     db = Database("monitor_test.db")
 
     try:
-        # Check monitoring heartbeat
+        
         heartbeat = db.conn.execute(
             """
             SELECT setting_value
@@ -25,7 +25,7 @@ def get_monitoring_data():
         else:
             monitoring_status = "Stopped"
 
-        # Count monitored folders
+        
         folders = db.conn.execute(
             """
             SELECT
@@ -39,7 +39,7 @@ def get_monitoring_data():
             """
         ).fetchone()
 
-        # Count changes in the last 5 seconds
+        
         changes = db.conn.execute(
             """
             SELECT COUNT(*) AS total
@@ -50,7 +50,7 @@ def get_monitoring_data():
             """
         ).fetchone()
 
-        # Get recent file activity
+        
         recent = db.conn.execute(
             """
             SELECT
@@ -80,7 +80,6 @@ def get_monitoring_data():
         db.close()
 
 
-# Temporary Flask app for testing Fady's dashboard
 app = Flask(__name__)
 
 
