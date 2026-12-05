@@ -3,7 +3,7 @@ from flask import Flask, render_template, jsonify
 
 
 def get_monitoring_data():
-    db = Database("monitor_test.db")
+    db = Database()
 
     try:
         

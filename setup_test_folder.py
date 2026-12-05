@@ -3,7 +3,7 @@ from database import Database
 
 folder = Path(__file__).resolve().parent / "RansomwareTest"
 
-db = Database("monitor_test.db")
+db = Database()
 
 try:
     db.add_folder(str(folder), "RansomwareTest")

@@ -55,7 +55,7 @@ def process_events(db):
         finally:
             event_queue.task_done()
 
-
+#oche will help me
 def get_active_folders(db):
     return db.conn.execute(
         "SELECT id, path FROM watched_folder "
@@ -105,7 +105,7 @@ def check_permissions(db, watchers):
 
 
 def run_worker():
-    db = Database("monitor_test.db")
+    db = Database()
 
     try:
         process_events(db)
@@ -115,7 +115,7 @@ def run_worker():
 
 
 def main():
-    db = Database("monitor_test.db")
+    db = Database()
 
     try:
         folders = get_active_folders(db)
@@ -170,7 +170,7 @@ def main():
         print("Heartbeat started")
         print("Permission checking started")
 
-        heartbeat_db = Database("monitor_test.db")
+        heartbeat_db = Database()
 
         try:
             while True:

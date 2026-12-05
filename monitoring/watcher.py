@@ -19,7 +19,6 @@ import config
 
 
 class FileEvent:
-    """A simple description of one file change."""
 
     def __init__(self, action, path):
         self.action = action
@@ -38,7 +37,6 @@ class FileEvent:
 
 
 def _should_ignore(path):
-    """Return True for temp / system files we do not care about."""
     name = os.path.basename(path)
     if name in config.IGNORE_NAMES:
         return True
@@ -49,7 +47,6 @@ def _should_ignore(path):
 
 
 class _Handler(FileSystemEventHandler):
-    """Receives raw watchdog events and forwards the useful ones."""
 
     def __init__(self, on_event):
         self.on_event = on_event
@@ -73,12 +70,10 @@ class _Handler(FileSystemEventHandler):
 
     def on_moved(self, event):
         if not event.is_directory:
-            # A rename shows the new name, which is where bad extensions appear.
             self._forward("moved", event.dest_path)
 
 
 class FolderWatcher:
-    """Starts watching `folder` and calls `on_event(FileEvent)` for each change."""
 
     def __init__(self, folder, on_event):
         self.folder = folder
