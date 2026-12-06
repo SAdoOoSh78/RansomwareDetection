@@ -113,6 +113,31 @@ class Database:
             )
         return cur.lastrowid
 
+    def get_folders(self):
+        # every folder with its last file change
+        return self.conn.execute(
+            """SELECT f.id, f.path, f.label, f.status, f.added_at,
+                      (SELECT MAX(e.occurred_at) FROM file_event e WHERE e.folder_id = f.id) AS last_event
+               FROM watched_folder f
+               ORDER BY f.added_at, f.id"""
+        ).fetchall()
+
+    def get_folder(self, folder_id):
+        return self.conn.execute("SELECT * FROM watched_folder WHERE id = ?", (folder_id,)).fetchone()
+
+    def set_folder_status(self, folder_id, status):
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE watched_folder SET status = ? WHERE id = ?", (status, folder_id)
+            )
+        return cur.rowcount == 1
+
+    def remove_folder(self, folder_id):
+        # also removes its events and alerts (ON DELETE CASCADE)
+        with self.conn:
+            cur = self.conn.execute("DELETE FROM watched_folder WHERE id = ?", (folder_id,))
+        return cur.rowcount == 1
+
     def log_event(self, folder_id, file_path, event_type):
         with self.conn:
             cur = self.conn.execute(
