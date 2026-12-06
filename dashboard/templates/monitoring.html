@@ -4,9 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>RansomWatch Dashboard</title>
-
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -50,33 +48,25 @@
 </head>
 
 <body>
-
     <h1>RansomWatch Dashboard</h1>
     <p>Overview of monitored folders</p>
-
     <div class="cards">
-
         <div class="card">
             Monitoring status
-
             <h2 id="monitoring-status">
                 {{ data.monitoring_status }}
             </h2>
         </div>
-
         <div class="card">
             Folders watched
-
             <h2 id="total-folders">
                 {{ data.total_folders }}
             </h2>
-
             <span id="folder-details">
                 {{ data.active_folders }} active -
                 {{ data.paused_folders }} paused
             </span>
         </div>
-
         <div class="card">
             Changes (last 5s)
 
@@ -84,11 +74,8 @@
                 {{ data.changes_last_5s }}
             </h2>
         </div>
-
     </div>
-
     <h2>Recent file activity</h2>
-
     <table>
         <thead>
             <tr>
@@ -98,33 +85,23 @@
                 <th>Folder</th>
             </tr>
         </thead>
-
         <tbody id="recent-events">
-
             {% for event in data.recent %}
-
             <tr>
                 <td>{{ event.occurred_at }}</td>
                 <td>{{ event.event_type }}</td>
                 <td>{{ event.file_name }}</td>
                 <td>{{ event.folder }}</td>
             </tr>
-
             {% else %}
-
             <tr>
                 <td colspan="4">
                     No file activity yet.
                 </td>
             </tr>
-
             {% endfor %}
-
         </tbody>
     </table>
-
-
-
 </body>
 
 </html>
