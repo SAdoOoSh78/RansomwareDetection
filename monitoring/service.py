@@ -5,14 +5,7 @@ import time
 from monitoring.watcher import FolderWatcher
 from database import Database
 
-
 event_queue = Queue()
-
-
-def handle_event(event, folder_id):
-    event_queue.put((event, folder_id))
-
-
 def process_events(db):
     total_events = 0
 
@@ -146,11 +139,10 @@ def main():
                 continue
 
             watcher = FolderWatcher(
-                folder=folder,
-                on_event=lambda event, fid=folder_id:
-                    handle_event(event, fid)
-            )
-
+    folder=folder,
+    event_queue=event_queue,
+    folder_id=folder_id
+)
             try:
                 watcher.start(blocking=False)
 
