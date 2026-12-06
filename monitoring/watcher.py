@@ -28,29 +28,31 @@ class _Handler(FileSystemEventHandler):
     def __init__(self, event_queue, folder_id):
      self.event_queue = event_queue
      self.folder_id = folder_id
-    def _forward(self, action, path):
-        if ignore_file(path):
-            return
-        self.event_queue.put(FileEvent(action, path))
+    def send_event(self, action, path):
+     if ignore_file(path):
+        return
+
+     event = FileEvent(action, path)
+     self.event_queue.put((event, self.folder_id))
     def on_created(self, event):
         if not event.is_directory:
-            self._forward("created", event.src_path)
+            self.send_event("created", event.src_path)
     def on_modified(self, event):
         if not event.is_directory:
-            self._forward("modified", event.src_path)
+            self.send_event("modified", event.src_path)
     def on_deleted(self, event):
         if not event.is_directory:
-            self._forward("deleted", event.src_path)
+            self.send_event("deleted", event.src_path)
     def on_moved(self, event):
         if not event.is_directory:
-            self._forward("moved", event.dest_path)
+            self.send_event("moved", event.dest_path)
 
 class FolderWatcher:
    def __init__(self, folder, event_queue, folder_id):
     self.folder = folder
     self.handler = _Handler(event_queue, folder_id)
     self.observer = Observer()
-    def start(self, blocking=True):
+   def start(self, blocking=True):
         self.observer.schedule(self.handler, self.folder, recursive=True)
         self.observer.start()
         if not blocking:
@@ -60,6 +62,6 @@ class FolderWatcher:
                 time.sleep(1)
         except KeyboardInterrupt:
             self.stop()
-    def stop(self):
+   def stop(self):
         self.observer.stop()
         self.observer.join()
