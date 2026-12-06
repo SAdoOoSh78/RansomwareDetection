@@ -1,5 +1,4 @@
 """
-Web dashboard  (Owner: Oche)
 
 A small Flask app that shows:
   - the current status (how many changes in the window, the threshold)
@@ -39,6 +38,6 @@ def create_app(alert_store, detector):
             }
         )
 
-    # TODO (Oche, Sprint 2): add a /settings page to change folder + threshold.
+    
 
     return app
