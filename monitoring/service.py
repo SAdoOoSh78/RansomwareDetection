@@ -65,14 +65,25 @@ def update_heartbeat(db):
 def check_permissions(db, watchers):
     folders = get_active_folders(db)
     active_ids = {row["id"] for row in folders}
+
     for folder_id in list(watchers):
         if folder_id not in active_ids:
             watchers[folder_id].stop()
             del watchers[folder_id]
-            print(
-                f"Monitoring stopped for folder ID: "
-                f"{folder_id}"
+            print(f"Monitoring stopped: {folder_id}")
+
+    for row in folders:
+        folder_id = row["id"]
+        if folder_id not in watchers:
+            watcher = FolderWatcher(
+                row["path"], event_queue, folder_id
             )
+            try:
+                watcher.start(blocking=False)
+                watchers[folder_id] = watcher
+                print(f"Monitoring started: {folder_id}")
+            except OSError as error:
+                print(error)
 def run_worker():
     db = Database()
     try:
