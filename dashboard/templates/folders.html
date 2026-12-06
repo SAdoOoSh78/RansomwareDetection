@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Folders &amp; permissions{% endblock %}
+
+{% block head %}
+<style>
+  .add { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+  .row { display: flex; gap: 10px; }
+  .row input { flex: 1; }
+  .status { padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .status.active { background: #12301f; color: #2ecc71; }
+  .status.paused { background: #2e2a12; color: #f1c40f; }
+  .status.unreadable { background: #3a1515; color: #ff5c5c; }
+  .path { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .muted { color: #6b7d8c; font-size: 12px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .actions form { margin: 0; }
+  #browse-error { color: #ff9b9b; font-size: 13px; margin-top: 6px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Give permission to watch a folder</h2>
+<form class="card" method="post" action="{{ url_for('folders.add_folder') }}">
+  <div class="add">
+    <div>
+      <label for="path">Folder</label>
+      <div class="row">
+        <input id="path" name="path" type="text" value="{{ typed_path }}"
+               placeholder="C:\Users\you\Documents\Important" required>
+        <button type="button" id="browse">Browse…</button>
+      </div>
+      <div id="browse-error" role="status"></div>
+    </div>
+    <div>
+      <label for="label">Name (optional)</label>
+      <input id="label" name="label" type="text" maxlength="50" placeholder="Documents">
+    </div>
+  </div>
+  <p class="muted">The app only reads which files change. It never opens, moves or deletes your files.</p>
+  <button type="submit" class="primary">Give permission</button>
+</form>
+
+<h2>Watched folders</h2>
+<table>
+  <thead>
+    <tr><th>Folder</th><th>Status</th><th>Last file change</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for f in folders %}
+    <tr>
+      <td>
+        <div>{{ f.label or '' }}</div>
+        <div class="path">{{ f.path }}</div>
+      </td>
+      <td>
+        {% if f.status == 'active' %}<span class="status active">● Watching</span>
+        {% elif f.status == 'paused' %}<span class="status paused">❚❚ Paused</span>
+        {% else %}<span class="status unreadable">⚠ Cannot read</span>
+          <div class="muted">Folder missing or no access</div>
+        {% endif %}
+      </td>
+      <td>{{ f.last_event or 'No changes yet' }}</td>
+      <td class="actions">
+        {% if f.status == 'active' %}
+          <form method="post" action="{{ url_for('folders.change_folder', folder_id=f.id, action='pause') }}">
+            <button type="submit">Pause</button>
+          </form>
+        {% else %}
+          <form method="post" action="{{ url_for('folders.change_folder', folder_id=f.id, action='resume') }}">
+            <button type="submit">Resume</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('folders.change_folder', folder_id=f.id, action='withdraw') }}"
+              onsubmit="return confirm('Withdraw permission for this folder? Its saved file changes are deleted too.');">
+          <button type="submit" class="danger">Withdraw</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">No folders yet. Give permission to a folder above to start watching.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  document.getElementById("browse").addEventListener("click", async () => {
+    const error = document.getElementById("browse-error");
+    error.textContent = "";
+    try {
+      const r = await fetch("{{ url_for('folders.browse') }}", { method: "POST" });
+      const d = await r.json();
+      if (d.path) document.getElementById("path").value = d.path;
+      if (d.error) error.textContent = d.error;
+    } catch (e) {
+      error.textContent = "The folder picker could not open. Paste the path instead.";
+    }
+  });
+</script>
+{% endblock %}

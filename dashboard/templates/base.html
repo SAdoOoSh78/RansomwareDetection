@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{% endblock %} - Ransomware Early Warning System</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #0f1720; color: #e6edf3; }
+    header {
+      padding: 18px 24px; background: #11212e; border-bottom: 1px solid #22323f;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header p { margin: 4px 0 0; color: #90a4b4; font-size: 13px; }
+    nav a { color: #90a4b4; text-decoration: none; margin-left: 16px; font-size: 14px; }
+    nav a.active, nav a:hover { color: #e6edf3; }
+    nav a.active { border-bottom: 2px solid #2ecc71; padding-bottom: 2px; }
+    main { padding: 24px; max-width: 980px; margin: 0 auto; }
+    h2 { margin: 28px 0 10px; font-size: 15px; color: #90a4b4; text-transform: uppercase; letter-spacing: .5px; }
+    .card { background: #16242f; border: 1px solid #22323f; border-radius: 10px; padding: 16px 20px; }
+    label { display: block; color: #90a4b4; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+    input[type=text] {
+      width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 15px;
+      background: #0f1720; color: #e6edf3; border: 1px solid #22323f; border-radius: 6px;
+    }
+    button { padding: 8px 14px; border-radius: 6px; font-size: 14px; cursor: pointer;
+             border: 1px solid #22323f; background: #16242f; color: #e6edf3; }
+    button.primary { background: #2ecc71; color: #0f1720; border-color: #2ecc71; font-weight: 600; }
+    button.danger { border-color: #ff5c5c; color: #ff9b9b; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #22323f; vertical-align: middle; }
+    th { color: #90a4b4; font-size: 12px; text-transform: uppercase; }
+    .empty { color: #6b7d8c; font-style: italic; padding: 12px 0; }
+    .message { padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    .message.success { background: #12301f; border: 1px solid #2ecc71; }
+    .message.error { background: #3a1515; border: 1px solid #ff5c5c; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🛡️ Ransomware Early Warning System</h1>
+      <p>A warning system, not protection.</p>
+    </div>
+    <nav>
+      {% for item in nav_items %}
+        <a href="{{ url_for(item.endpoint) }}" class="{{ 'active' if request.endpoint == item.endpoint }}">{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, text in messages %}
+        <div class="message {{ category }}" role="alert">
+          {{ 'Done: ' if category == 'success' else 'Not done: ' }}{{ text }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
