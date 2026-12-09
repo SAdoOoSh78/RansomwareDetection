@@ -19,9 +19,15 @@ class FeedDetector(FileSystemEventHandler):
         if event.is_directory:
             return                              # ignore folder-level noise
 
+        # a rename/move puts the NEW name in dest_path; everything else uses src_path
+        path = getattr(event, "dest_path", "") or event.src_path
+
+        # TEMP debug - shows the exact path being checked (remove once it works)
+        print("DEBUG path:", repr(path), "| event:", event.event_type)
+
         # --- THE TRANSLATOR: watchdog object -> your detector's dict ---
         change = {
-            "path": event.src_path,             # which file  (from the object)
+            "path": path,                       # which file (new name if renamed)
             "event_type": event.event_type,     # created / modified / deleted / moved
             "timestamp": time.time(),           # the missing field - stamp it NOW
         }
@@ -30,7 +36,7 @@ class FeedDetector(FileSystemEventHandler):
         print(detector.evaluate())              # decide + show the level
 
 
-WATCH_FOLDER = r"C:\Users\seed7\Desktop\test_watch"   # <-- a folder you'll poke at
+WATCH_FOLDER = r"C:\Users\seed7\Desktop\test_watch"   # <-- the folder you poke at
 
 observer = Observer()
 observer.schedule(FeedDetector(), WATCH_FOLDER, recursive=True)
