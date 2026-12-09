@@ -27,5 +27,7 @@ HOST = "127.0.0.1"
 PORT = 5000
 
 # --- Alerts / logging (Ammar) ---
-ALERTS_FILE = os.path.join(os.path.dirname(__file__), "alerts.json")
-MAX_HISTORY = 200
+# Alerts are saved in the SQLite database (see database.py), outside the
+# watched folders. The log file is saved next to the database.
+MAX_HISTORY = 200          # keep the newest 200 alerts
+ALERT_MERGE_SECONDS = 30   # same folder within 30 s = same attack = one alert
