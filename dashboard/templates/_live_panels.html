@@ -1,0 +1,58 @@
+{# add to a page with: {% include "_live_panels.html" %} #}
+{% set live = live_data() %}
+<style>
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 2px solid; }
+  .level-critical { background: #3a1515; color: #ff8a8a; border-color: #ff5c5c; }
+  .level-warning { background: #2e2a12; color: #f5d76e; border-color: #f1c40f; border-style: dashed; }
+  .level-other { background: #16242f; color: #e6edf3; border-color: #90a4b4; }
+  .status-open { background: transparent; color: #e6edf3; border-color: #90a4b4; }
+  .status-done { background: transparent; color: #90a4b4; border-color: #22323f; }
+  .live-status { color: #6b7d8c; font-size: 12px; margin: 4px 0 12px; }
+  .live-error { color: #ff9b9b; }
+  .empty { color: #6b7d8c; font-style: italic; }
+</style>
+
+<p id="live-status" class="live-status" role="status" aria-live="polite">Live · updates every 2 seconds</p>
+
+<h2>Warnings <span class="badge status-open">Open: <span id="open-warnings">{{ live.open_warnings }}</span></span></h2>
+<table>
+  <thead>
+    <tr><th>Time</th><th>Level</th><th>Reason</th><th>Changes</th><th>Status</th></tr>
+  </thead>
+  <tbody id="recent-warnings">
+    {% for w in live.warnings %}
+    <tr>
+      <td>{{ w.created_at }}</td>
+      <td>
+        {% if w.level == 'Critical' %}<span class="badge level-critical">⛔ Critical</span>
+        {% elif w.level == 'Warning' %}<span class="badge level-warning">⚠ Warning</span>
+        {% else %}<span class="badge level-other">ℹ {{ w.level }}</span>{% endif %}
+      </td>
+      <td>{{ w.reason }}</td>
+      <td>{{ w.change_count }} in {{ w.window_seconds }}s</td>
+      <td>
+        {% if w.status == 'open' %}<span class="badge status-open">● Open</span>
+        {% else %}<span class="badge status-done">✓ Acknowledged</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">No warnings yet. The system is watching your folders.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>Recent file activity</h2>
+<table>
+  <thead>
+    <tr><th>Time</th><th>Action</th><th>File</th><th>Folder</th></tr>
+  </thead>
+  <tbody id="recent-events">
+    {% for e in live.events %}
+    <tr><td>{{ e.occurred_at }}</td><td>{{ e.event_type }}</td><td>{{ e.file_name }}</td><td>{{ e.folder }}</td></tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">No file activity yet. Changes appear here as soon as they happen.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script src="{{ url_for('live.static', filename='live.js') }}"></script>
