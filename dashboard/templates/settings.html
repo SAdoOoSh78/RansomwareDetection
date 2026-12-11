@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block head %}
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .wide { grid-column: 1 / -1; }
+  input[type=number] {
+    width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 15px;
+    background: #0f1720; color: #e6edf3; border: 1px solid #22323f; border-radius: 6px;
+  }
+  .hint { color: #6b7d8c; font-size: 12px; margin-top: 6px; }
+  .buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Detection settings</h2>
+<p class="hint">These limits decide when the system raises a warning. Start with the recommended values.</p>
+
+<form method="post">
+  <div class="grid">
+    <div class="card">
+      <label for="time_window_seconds">Time window (seconds)</label>
+      <input id="time_window_seconds" name="time_window_seconds" type="number"
+             min="{{ limits.time_window_seconds[0] }}" max="{{ limits.time_window_seconds[1] }}"
+             value="{{ values.time_window_seconds }}" required>
+      <div class="hint">How long file changes are counted. Recommended: {{ defaults.time_window_seconds }}.
+        Allowed: {{ limits.time_window_seconds[0] }} to {{ limits.time_window_seconds[1] }}.</div>
+    </div>
+
+    <div class="card">
+      <label for="warning_limit">Warning limit (changes per window)</label>
+      <input id="warning_limit" name="warning_limit" type="number"
+             min="{{ limits.warning_limit[0] }}" max="{{ limits.warning_limit[1] }}"
+             value="{{ values.warning_limit }}" required>
+      <div class="hint">More changes than this gives a Warning. Recommended: {{ defaults.warning_limit }}.</div>
+    </div>
+
+    <div class="card">
+      <label for="critical_limit">Critical limit (changes per window)</label>
+      <input id="critical_limit" name="critical_limit" type="number"
+             min="{{ limits.critical_limit[0] }}" max="{{ limits.critical_limit[1] }}"
+             value="{{ values.critical_limit }}" required>
+      <div class="hint">More changes than this gives a Critical warning. Must be higher than the warning limit.
+        Recommended: {{ defaults.critical_limit }}.</div>
+    </div>
+
+    <div class="card">
+      <label for="bad_extensions">Bad extensions</label>
+      <input id="bad_extensions" name="bad_extensions" type="text"
+             value="{{ values.bad_extensions }}" required>
+      <div class="hint">Separate with commas. A file getting one of these gives a warning.
+        Recommended: {{ defaults.bad_extensions | join(', ') }}.</div>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button type="submit" name="action" value="reset">Reset to recommended</button>
+    <button type="submit" name="action" value="save" class="primary">Save</button>
+  </div>
+</form>
+{% endblock %}
