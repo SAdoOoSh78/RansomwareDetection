@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Warning #{{ alert.id }}{% endblock %}
+
+{% block head %}
+<style>
+  .banner { border-radius: 10px; padding: 16px 20px; }
+  .banner.Warning { background: #2e2a12; border: 1px solid #f1c40f; }
+  .banner.Critical { background: #3a1515; border: 1px solid #ff5c5c; }
+  .banner .level { font-size: 22px; font-weight: 700; }
+  .banner.Warning .level { color: #f1c40f; }
+  .banner.Critical .level { color: #ff5c5c; }
+  .banner p { margin: 8px 0 0; font-size: 16px; }
+  .muted { color: #90a4b4; font-size: 13px; }
+  .advice ol { margin: 0; padding-left: 20px; line-height: 1.7; }
+  .path { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+  .back { color: #90a4b4; }
+</style>
+{% endblock %}
+
+{% block content %}
+<p><a class="back" href="{{ url_for('warnings') }}">← All warnings</a></p>
+
+<div class="banner {{ alert.level }}" role="alert">
+  <div class="level">{{ alert.level }}</div>
+  <p>{{ alert.reason }}</p>
+  <div class="muted">
+    {{ alert.time }} · {{ alert.change_count }} changes in {{ alert.window_seconds }} s ·
+    folder <span class="path">{{ alert.folder }}</span> · {{ alert.status }}
+  </div>
+</div>
+
+<h2>What should I do?</h2>
+<div class="card advice">
+  {% if alert.level == 'Critical' %}
+    <ol>
+      <li><strong>Disconnect from the network now</strong> (unplug the cable or turn off Wi-Fi) so the attack cannot spread or reach shared drives.</li>
+      <li>Do not turn off or restart the computer; that can destroy evidence and the encryption key.</li>
+      <li>Do not pay a ransom and do not open any ransom note's links.</li>
+      <li>Contact your IT or security team straight away and tell them the time and folder above.</li>
+      <li>Restore the changed files from a backup only after the computer has been checked.</li>
+    </ol>
+  {% else %}
+    <ol>
+      <li>Check the files below: did you or a program you trust (backup, sync, unzip, installer) just change them?</li>
+      <li>If yes, this is a false alarm and you can ignore it.</li>
+      <li>If you do not recognise the changes, or files have names like <code>.encrypted</code> or <code>.locked</code>, disconnect from the network and contact your IT or security team.</li>
+      <li>Keep an eye on the dashboard: if the warning becomes Critical, follow the Critical steps at once.</li>
+    </ol>
+  {% endif %}
+</div>
+
+<h2>Files involved ({{ alert.files | length }})</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Action</th><th>File</th><th>Path</th></tr>
+    </thead>
+    <tbody>
+      {% for f in alert.files %}
+        <tr>
+          <td>{{ f.time }}</td>
+          <td>{{ f.event_type }}</td>
+          <td>{{ f.file_name }}</td>
+          <td class="path">{{ f.file_path }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No files are linked to this warning.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

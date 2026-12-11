@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head %}
+<meta http-equiv="refresh" content="5" />
+<style>
+  .warning-box { border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; display: flex;
+                 justify-content: space-between; align-items: center; gap: 16px; }
+  .warning-box.Warning { background: #2e2a12; border: 1px solid #f1c40f; }
+  .warning-box.Critical { background: #3a1515; border: 1px solid #ff5c5c; }
+  .warning-box strong { font-size: 16px; }
+  .warning-box.Warning strong { color: #f1c40f; }
+  .warning-box.Critical strong { color: #ff5c5c; }
+  .warning-box p { margin: 4px 0 0; }
+  .warning-box a { color: #e6edf3; white-space: nowrap; }
+  .all-clear { background: #12301f; border: 1px solid #2ecc71; border-radius: 10px; padding: 14px 18px; }
+  .muted { color: #90a4b4; font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .cards .value { font-size: 28px; font-weight: 600; margin: 6px 0 2px; }
+  .running { color: #2ecc71; }
+  .stopped { color: #ff5c5c; }
+  .path { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+  <div class="message error" role="alert">{{ error }}</div>
+{% endif %}
+
+<h2>Active warnings</h2>
+{% for alert in alerts %}
+  <div class="warning-box {{ alert.level }}" role="alert">
+    <div>
+      <strong>{{ alert.level }}</strong>
+      <span class="muted">· {{ alert.time }} · {{ alert.folder }}</span>
+      <p>{{ alert.reason }}</p>
+    </div>
+    <a href="{{ url_for('warning_detail', alert_id=alert.id) }}">What should I do? →</a>
+  </div>
+{% else %}
+  <div class="all-clear">No active warnings. Your watched folders look normal.</div>
+{% endfor %}
+
+<h2>Monitoring</h2>
+<div class="cards">
+  <div class="card">
+    <label>Monitoring status</label>
+    <div class="value {{ 'running' if data.monitoring_status == 'Running' else 'stopped' }}">{{ data.monitoring_status }}</div>
+  </div>
+  <div class="card">
+    <label>Folders watched</label>
+    <div class="value">{{ data.total_folders }}</div>
+    <span class="muted">{{ data.active_folders }} active · {{ data.paused_folders }} paused</span>
+  </div>
+  <div class="card">
+    <label>Changes (last 5 s)</label>
+    <div class="value">{{ data.changes_last_5s }}</div>
+  </div>
+</div>
+
+<h2>Recent file activity</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Time (UTC)</th><th>Action</th><th>File</th><th>Folder</th></tr>
+    </thead>
+    <tbody>
+      {% for event in data.recent %}
+        <tr>
+          <td>{{ event.occurred_at[:19] }}</td>
+          <td>{{ event.event_type }}</td>
+          <td>{{ event.file_name }}</td>
+          <td class="path">{{ event.folder }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">No file activity yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Warnings{% endblock %}
+
+{% block head %}
+<meta http-equiv="refresh" content="5" />
+<style>
+  .level { padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .level.Warning { background: #2e2a12; color: #f1c40f; }
+  .level.Critical { background: #3a1515; color: #ff5c5c; }
+  .status { color: #90a4b4; font-size: 13px; }
+  .path { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+  td a { color: #e6edf3; white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if error %}
+  <div class="message error" role="alert">{{ error }}</div>
+{% endif %}
+
+<h2>Warning history</h2>
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Level</th><th>Why</th><th>Folder</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for alert in alerts %}
+        <tr>
+          <td>{{ alert.time }}</td>
+          <td><span class="level {{ alert.level }}">{{ alert.level }}</span></td>
+          <td>{{ alert.reason }}</td>
+          <td class="path">{{ alert.folder }}</td>
+          <td class="status">{{ alert.status }}</td>
+          <td><a href="{{ url_for('warning_detail', alert_id=alert.id) }}">Details →</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No warnings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
