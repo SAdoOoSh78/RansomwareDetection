@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 
 
 def main():
-    test_folder = Path(__file__).resolve().parent / "RansomwareTest"
+    test_folder = Path("C:\\Users\\fadya\\OneDrive\\Desktop\\RansomwareTest")
 
     if test_folder.is_symlink():
         print("Unsafe test folder")
