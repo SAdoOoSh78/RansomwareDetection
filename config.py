@@ -11,12 +11,11 @@ import os
 WATCHED_FOLDER = os.path.join(os.path.dirname(__file__), "watched")
 
 # --- Detection rule (Saeed) ---
-# "Suspicious" = more than THRESHOLD file changes within WINDOW_SECONDS.
+# The live limits (time window, warning/critical limit, bad extensions) are
+# stored in the database and changed on the dashboard's Settings page
+# (see database.py DEFAULTS). detection/runner.py reads them every second.
+# WINDOW_SECONDS is only a fallback for alerts saved without a window.
 WINDOW_SECONDS = 5
-THRESHOLD = 10
-
-# File extensions that are a strong sign of ransomware.
-BAD_EXTENSIONS = {".encrypted", ".locked", ".crypt", ".enc", ".crypto"}
 
 # Temp / system files we ignore, so we do not raise false alarms.
 IGNORE_SUFFIXES = {".tmp", ".swp", ".part", "~"}

@@ -13,36 +13,46 @@ import os
 import threading
 
 import config
-from monitoring.watcher import FolderWatcher
-from detection.detector import Detector
 from alerts.alerts import AlertStore
-from dashboard.routes import create_app
+from dashboard.web import create_app
+from database import DEFAULT_DB_PATH, Database
+from detection.runner import run_detection
+from monitoring import service
+
+
+def ensure_default_folder(db_path=DEFAULT_DB_PATH):
+    """Make sure config.WATCHED_FOLDER exists on disk and is registered in the database."""
+    folder = os.path.abspath(config.WATCHED_FOLDER)
+    os.makedirs(folder, exist_ok=True)
+
+    db = Database(db_path)
+    try:
+        for row in db.get_folders():
+            if os.path.normcase(row["path"]) == os.path.normcase(folder):
+                # it was missing before we created it: watch it again
+                if row["status"] == "unreadable":
+                    db.set_folder_status(row["id"], "active")
+                return row["id"]
+        return db.add_folder(folder, os.path.basename(folder))
+    finally:
+        db.close()
 
 
 def main():
-    # Make sure the watched folder exists.
-    os.makedirs(config.WATCHED_FOLDER, exist_ok=True)
-
-    # Shared objects used across the app.
+    ensure_default_folder()
     alert_store = AlertStore()
-    detector = Detector(alert_store)
 
-    # When the watcher sees a file event, it hands it to the detector.
-    watcher = FolderWatcher(
-        folder=config.WATCHED_FOLDER,
-        on_event=detector.handle_event,
-    )
+    # monitoring writes file events into the database ...
+    threading.Thread(target=service.main, daemon=True).start()
+    # ... and detection reads them every second and raises alerts
+    threading.Thread(target=run_detection, args=(alert_store,), daemon=True).start()
 
-    # Run the folder watcher in the background.
-    watcher_thread = threading.Thread(target=watcher.start, daemon=True)
-    watcher_thread.start()
-
-    print(f"Watching folder: {config.WATCHED_FOLDER}")
+    print(f"Watching folder: {os.path.abspath(config.WATCHED_FOLDER)}")
     print(f"Dashboard: http://{config.HOST}:{config.PORT}")
 
-    # Start the web dashboard (this blocks until you stop the app).
-    app = create_app(alert_store, detector)
-    app.run(host=config.HOST, port=config.PORT, debug=True, use_reloader=False)
+    # the dashboard blocks until you stop the app (Ctrl+C)
+    app = create_app(alert_store)
+    app.run(host=config.HOST, port=config.PORT, debug=False, use_reloader=False)
 
 
 if __name__ == "__main__":

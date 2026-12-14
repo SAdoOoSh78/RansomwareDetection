@@ -40,19 +40,25 @@ Blocking or removing ransomware, restoring files, whole-computer or multi-PC mon
 
 ```
 RansomwareDetection/
-├── app.py                  # Entry point: wires monitoring -> detection -> alerts -> dashboard
-├── config.py               # Settings (watched folder, thresholds, ignore rules)
-├── requirements.txt        # Python dependencies
+├── app.py                  # Entry point: starts monitoring + detection threads and the dashboard
+├── config.py               # Watched folder, ignore rules, host/port, alert history size
+├── database.py + schema.sql# SQLite database shared by every part (folders, events, alerts, settings)
+├── requirements.txt
 ├── monitoring/             # Fady  - file-system watcher
-│   └── watcher.py
+│   ├── watcher.py          #   watchdog handler -> FileEvent
+│   └── service.py          #   saves events, follows folder add/pause/resume live, heartbeat
 ├── detection/              # Saeed - suspicious-activity detection
-│   └── detector.py
+│   ├── detector.py         #   count-per-window rule + bad extensions + reason
+│   └── runner.py           #   every second: reads recent events, runs the Detector, raises alerts
 ├── alerts/                 # Ammar - alerts + logging
-│   └── alerts.py
+│   ├── alerts.py           #   AlertStore: save/merge alerts, log file, acknowledge
+│   └── alert_db.py         #   extra database queries + clear error messages
 ├── dashboard/              # Oche  - Flask web dashboard
-│   ├── routes.py
+│   ├── web.py              #   app: home, warnings, acknowledge, settings, /api/state
+│   ├── folders.py          #   folders & permissions pages
+│   ├── folder_rules.py     #   which folders may be watched
+│   ├── monitoring_view.py  #   monitoring status data
 │   └── templates/
-│       └── index.html
 ├── tools/
 │   └── fake_ransomware.py  # Test script: simulates a ransomware-style file-change burst
 └── docs/
