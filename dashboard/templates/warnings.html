@@ -19,6 +19,11 @@
 {% endif %}
 
 <h2>Warning history</h2>
+{% if alerts | selectattr('status', 'equalto', 'open') | list %}
+  <form method="post" action="{{ url_for('acknowledge_all') }}" style="margin-bottom: 10px">
+    <button type="submit">Mark all as seen</button>
+  </form>
+{% endif %}
 <div class="card">
   <table>
     <thead>

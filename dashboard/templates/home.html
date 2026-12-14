@@ -13,6 +13,8 @@
   .warning-box.Critical strong { color: #ff5c5c; }
   .warning-box p { margin: 4px 0 0; }
   .warning-box a { color: #e6edf3; white-space: nowrap; }
+  .warning-actions { display: flex; align-items: center; gap: 12px; }
+  .warning-actions form { margin: 0; }
   .all-clear { background: #12301f; border: 1px solid #2ecc71; border-radius: 10px; padding: 14px 18px; }
   .muted { color: #90a4b4; font-size: 13px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
@@ -36,7 +38,13 @@
       <span class="muted">· {{ alert.time }} · {{ alert.folder }}</span>
       <p>{{ alert.reason }}</p>
     </div>
-    <a href="{{ url_for('warning_detail', alert_id=alert.id) }}">What should I do? →</a>
+    <div class="warning-actions">
+      <a href="{{ url_for('warning_detail', alert_id=alert.id) }}">What should I do? →</a>
+      <form method="post" action="{{ url_for('acknowledge', alert_id=alert.id) }}">
+        <input type="hidden" name="next" value="{{ url_for('home') }}">
+        <button type="submit">Mark as seen</button>
+      </form>
+    </div>
   </div>
 {% else %}
   <div class="all-clear">No active warnings. Your watched folders look normal.</div>

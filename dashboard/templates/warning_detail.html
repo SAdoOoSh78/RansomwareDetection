@@ -27,6 +27,11 @@
     {{ alert.time }} · {{ alert.change_count }} changes in {{ alert.window_seconds }} s ·
     folder <span class="path">{{ alert.folder }}</span> · {{ alert.status }}
   </div>
+  {% if alert.status == 'open' %}
+    <form method="post" action="{{ url_for('acknowledge', alert_id=alert.id) }}" style="margin-top: 12px">
+      <button type="submit">Mark as seen</button>
+    </form>
+  {% endif %}
 </div>
 
 <h2>What should I do?</h2>

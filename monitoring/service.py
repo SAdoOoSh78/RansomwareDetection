@@ -62,17 +62,37 @@ def update_heartbeat(db):
             updated_at = datetime('now')
     """)
     db.conn.commit()
-def check_permissions(db, watchers):
-    folders = get_active_folders(db)
-    active_ids = {row["id"] for row in folders}
+def sync_watchers(db, watchers, skipped):
+    """
+    Keep the running watchers in step with the database, so changes made on
+    the dashboard (add / pause / resume / withdraw a folder) apply without a restart.
+    """
+    active = {row["id"]: row["path"] for row in get_active_folders(db)}
+    # stop folders that were paused, withdrawn or became unreadable
     for folder_id in list(watchers):
-        if folder_id not in active_ids:
-            watchers[folder_id].stop()
-            del watchers[folder_id]
-            print(
-                f"Monitoring stopped for folder ID: "
-                f"{folder_id}"
-            )
+        if folder_id not in active:
+            watchers.pop(folder_id).stop()
+            print(f"Monitoring stopped for folder ID: {folder_id}")
+    # start folders that are new or resumed
+    for folder_id, folder in active.items():
+        if folder_id in watchers:
+            continue
+        if not os.path.isdir(folder):
+            if folder_id not in skipped:
+                print(f"Invalid folder: {folder}")
+                skipped.add(folder_id)
+            continue
+        watcher = FolderWatcher(folder=folder, event_queue=event_queue, folder_id=folder_id)
+        try:
+            watcher.start(blocking=False)
+        except OSError as error:
+            if folder_id not in skipped:
+                print(f"Cannot watch {folder}: {error}")
+                skipped.add(folder_id)
+            continue
+        skipped.discard(folder_id)
+        watchers[folder_id] = watcher
+        print(f"Watching folder: {folder}")
 def run_worker():
     db = Database()
     try:
@@ -80,55 +100,20 @@ def run_worker():
     finally:
         db.close()
 def main():
-    db = Database()
-    try:
-        folders = get_active_folders(db)
-    finally:
-        db.close()
-    if not folders:
-        print("No active folders found")
-        return
     watchers = {}
-    worker = threading.Thread(
-        target=run_worker
-    )
+    skipped = set()  # folders that could not be watched (printed once)
+    worker = threading.Thread(target=run_worker, daemon=True)
     worker.start()
+    db = Database()
+    print("Monitoring service started")
     try:
-        for row in folders:
-            folder = row["path"]
-            folder_id = row["id"]
-            if not os.path.isdir(folder):
-                print(f"Invalid folder: {folder}")
-                continue
-            watcher = FolderWatcher(
-    folder=folder,
-    event_queue=event_queue,
-    folder_id=folder_id
-)
+        while True:
             try:
-                watcher.start(blocking=False)
-            except OSError as error:
-                print(f"Cannot watch {folder}: {error}")
-                continue
-            watchers[folder_id] = watcher
-            print(f"Watching folder: {folder}")
-        if not watchers:
-            print("No folders could be monitored")
-            return
-        print("Monitoring service started")
-        print("Heartbeat started")
-        print("Permission checking started")
-        heartbeat_db = Database()
-        try:
-            while True:
-                check_permissions(
-                    heartbeat_db,
-                    watchers
-                )
-                update_heartbeat(heartbeat_db)
-                time.sleep(1)
-        finally:
-            heartbeat_db.close()
+                sync_watchers(db, watchers, skipped)
+                update_heartbeat(db)
+            except Exception as error:  # e.g. database busy: try again next second
+                print(f"Monitoring error: {error}")
+            time.sleep(1)
     except KeyboardInterrupt:
         print("Stopping monitoring service")
     finally:
@@ -137,5 +122,6 @@ def main():
         event_queue.put(None)
         event_queue.join()
         worker.join()
+        db.close()
 if __name__ == "__main__":
     main()
