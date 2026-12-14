@@ -7,7 +7,7 @@ The dashboard app: home page, folders and warnings in one Flask app.
     /warnings/<id>             one warning: why, what to do, which files
     /warnings/<id>/acknowledge mark one warning as seen (POST)
     /warnings/acknowledge-all  mark all open warnings as seen (POST)
-    /settings                  detection limits and bad extensions
+    /settings                  detection limits and bad extensions (dashboard/settings_page.py)
     /api/state                 the same data as JSON
 """
 
@@ -16,14 +16,14 @@ import os
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 
 from dashboard.folders import folders_bp
+from dashboard.settings_page import settings_bp
 from dashboard.monitoring_view import get_monitoring_data
-from database import Database, SettingsError
 
 NAV_ITEMS = [
     {"endpoint": "home", "label": "Dashboard"},
     {"endpoint": "folders.list_folders", "label": "Folders"},
     {"endpoint": "warnings", "label": "Warnings"},
-    {"endpoint": "settings", "label": "Settings"},
+    {"endpoint": "settings.page", "label": "Settings"},
 ]
 
 
@@ -38,6 +38,7 @@ def create_app(alert_store):
     app = Flask(__name__)
     app.secret_key = os.environ.get("REWS_SECRET_KEY") or os.urandom(24)
     app.register_blueprint(folders_bp)
+    app.register_blueprint(settings_bp)
 
     @app.context_processor
     def inject_nav():
@@ -82,31 +83,6 @@ def create_app(alert_store):
         else:
             flash(alert_store.error or "The warnings could not be updated.", "error")
         return redirect(_local(request.form.get("next")) or url_for("warnings"))
-
-    @app.route("/settings", methods=["GET", "POST"])
-    def settings():
-        # the detector reads these values every second, so a change applies at once
-        db = Database(alert_store.db_path)
-        try:
-            form = None
-            if request.method == "POST":
-                try:
-                    if "reset" in request.form:
-                        db.reset_settings()
-                        flash("The default settings are back.", "success")
-                    else:
-                        db.save_settings(request.form)
-                        flash("Settings saved. Detection uses them from now on.", "success")
-                    return redirect(url_for("settings"))
-                except SettingsError as error:
-                    flash(str(error), "error")
-                    form = request.form
-            current = db.get_settings()
-        finally:
-            db.close()
-        if form is None:
-            form = dict(current, bad_extensions=", ".join(current["bad_extensions"]))
-        return render_template("settings.html", form=form)
 
     @app.route("/api/state")
     def api_state():
