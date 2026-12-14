@@ -57,7 +57,7 @@ class Database:
         clean = {}
         labels = {
             "time_window_seconds": "Time window",
-            "warning_limit": "Change limit",
+            "warning_limit": "Warning limit",
             "critical_limit": "Critical limit",
         }
         for key, (low, high) in NUMBER_LIMITS.items():
@@ -70,7 +70,7 @@ class Database:
             clean[key] = value
 
         if clean["critical_limit"] <= clean["warning_limit"]:
-            raise SettingsError("Critical limit must be higher than the change limit.")
+            raise SettingsError("Critical limit must be higher than the warning limit.")
 
         extensions = []
         for part in str(form.get("bad_extensions", "")).split(","):
@@ -137,6 +137,23 @@ class Database:
         with self.conn:
             cur = self.conn.execute("DELETE FROM watched_folder WHERE id = ?", (folder_id,))
         return cur.rowcount == 1
+
+    def get_recent_events(self, limit=20):
+        return self.conn.execute(
+            """SELECT e.id, e.file_name, e.event_type, e.occurred_at, f.path AS folder
+               FROM file_event e JOIN watched_folder f ON f.id = e.folder_id
+               ORDER BY e.occurred_at DESC, e.id DESC LIMIT ?""",
+            (limit,),
+        ).fetchall()
+
+    def get_alerts(self, limit=20):
+        return self.conn.execute(
+            """SELECT a.id, a.level, a.reason, a.change_count, a.window_seconds,
+                      a.status, a.created_at, f.path AS folder
+               FROM alert a LEFT JOIN watched_folder f ON f.id = a.folder_id
+               ORDER BY a.created_at DESC, a.id DESC LIMIT ?""",
+            (limit,),
+        ).fetchall()
 
     def log_event(self, folder_id, file_path, event_type):
         with self.conn:
